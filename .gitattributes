@@ -1,0 +1,10 @@
+# 统一行尾，避免跨平台提交产生整文件差异
+* text=auto eol=lf
+
+# Windows 脚本保留 CRLF，便于直接双击或用 PowerShell 运行
+*.ps1 text eol=crlf
+
+# 二进制资源
+*.png binary
+*.tgz binary
+*.zip binary
