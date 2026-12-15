@@ -19,7 +19,7 @@ window.__ModuleLoader__.load({
         embedNoSession: '已嵌入：打开一个会话即可查看 Token 速度。',
         useHere: '在此处显示', elsewhere: '监控正在其它位置显示。', placementHelp: '三种展示方式共用数据和设置；关闭标签不会自动弹出浮窗。',
         title: 'Token 速度', subtitleSingle: '合计 · 最近 60 秒', subtitleTriple: '正文 / 思考 / 工具调用 · 最近 60 秒', collapse: '折叠面板', expand: '展开 Token 速度',
-        modeSingle: '单曲线 · 合计', modeTriple: '三曲线 · 正文 / 思考 / 工具调用', tripleMode: '单 / 三曲线切换：开启为三曲线', modeHelp: '单曲线显示合计；三曲线拆分为正文实线、思考虚线和无边线工具调用面积。两种模式共享历史和合计峰值刻度，会记住选择。',
+        modeSingle: '单曲线', modeTriple: '三曲线', tripleMode: '单 / 三曲线切换：开启为三曲线', modeHelp: '单曲线显示合计；三曲线拆分为正文实线、思考虚线和无边线工具调用面积。两种模式共享历史和合计峰值刻度，会记住选择。',
         runningHelp: '运行中的会话始终显示；结束后保留，直到最近 60 秒合计全部为零。未知秒不当成零；切换曲线模式不改变筛选。',
         retained: '保留历史', scaleHelp: '每卡按最近 60 秒合计峰值向上选固定档位，单 / 三模式刻度相同，最低 10、最高 2000 tokens/s。三通道同轴、不堆叠，合计峰值可能高于各通道峰值；合计超过 2000 时提示超量程，超出部分仅截顶，不截断数字。比较速度请看数字和各图上限，不按波形高度比较。',
         graphSingle: '合计（含工具）实线，估算速度单位 tokens/s', totalHelp: '合计包含正文、接口传回的思考及工具调用名称和参数，不含工具返回结果。合计为三个独立通道之和，不再与任一分项重复相加。', singleHelp: '单曲线显示合计，包含正文、接口传回的思考以及工具调用名称和参数，不含工具返回结果；三曲线将同一组历史拆成独立通道，仍使用相同合计峰值刻度。',
@@ -648,6 +648,8 @@ window.__ModuleLoader__.load({
           const visible=rows.filter(row=>filter==='all'||(filter==='running'?retainInRunning(row):row.id===filter));
           const retained=filter==='running'?visible.filter(row=>!row.running).length:0;
           const triple=mode==='triple';
+          const modeButton=h('button',{type:'button',className:'tm-mode',role:'switch','aria-checked':triple,'aria-label':t('tripleMode'),title:t('modeHelp'),onClick:()=>setMode(value=>value==='triple'?'single':'triple')},
+            h('span',{className:'tm-switch-track','aria-hidden':true},h('span',{className:'tm-switch-thumb'})),t(triple?'modeTriple':'modeSingle'));
           const style=floating?{left:position?.x??16,top:position?.y??80}:undefined;
           const statusText=t(stale&&health==='connected'?'stale':health);
           const card=row=>{
@@ -697,18 +699,15 @@ window.__ModuleLoader__.load({
             dockButton,embedButton,h('button',{onClick:reset,title:t('resetTitle'),'aria-label':t('resetTitle')},'↺'));
           return h('aside',{ref:panel,className:'tm-panel'+(docked?' tm-docked':embedded?' tm-embedded':'')+(stale?' tm-stale':''),style,'aria-label':t('title')},
             h('style',null,css),
-            h('header',{className:'tm-head'},floating?h('button',moveProps,'⠿'):null,h('div',{className:'tm-heading'},!embedded?h('div',{className:'tm-title'},t('title')):null,h('div',{className:'tm-muted'},t(triple?'subtitleTriple':'subtitleSingle'))),
+            h('header',{className:'tm-head'},floating?h('button',moveProps,'⠿'):null,h('div',{className:'tm-heading'},!embedded?h('div',{className:'tm-title'},t('title')):null),
               floating?h('button',{onClick:reset,title:t('resetTitle')},t('reset')):null,
               floating?h('button',{onClick:()=>setCollapsed(true),title:t('collapse'),'aria-label':t('collapse')},'−'):null,
-              h('div',{className:'tm-place-row'},floating?null:floatButton,docked?null:dockButton,embedded?null:embedButton)),
+              h('div',{className:'tm-place-row'},floating?null:floatButton,docked?null:dockButton,embedded?null:embedButton,modeButton)),
             h('div',{className:'tm-status',title:t('scope')},h('span',{role:'status'},statusText), ' · '+rows.length+' '+t('count')+' · '+live+' '+t('active'), retained>0?' · '+retained+' '+t('retained'):null),
             navigationError?h('div',{className:'tm-status',role:'alert'},t(navigationError)):null,
             h('div',{className:'tm-bar'},h('select',{value:filter,onChange:event=>setFilter(event.target.value),'aria-label':t('session'),title:t('filterHelp')},
               h('option',{value:'all'},t('all')),h('option',{value:'running'},t('running')),
               rows.map(row=>h('option',{key:row.id,value:row.id},(row.title||t('unnamed'))+' · '+row.id.slice(-6))))),
-            h('div',{className:'tm-options'},
-              h('button',{type:'button',className:'tm-mode',role:'switch','aria-checked':triple,'aria-label':t('tripleMode'),title:t('modeHelp'),onClick:()=>setMode(value=>value==='triple'?'single':'triple')},
-                h('span',{className:'tm-switch-track','aria-hidden':true},h('span',{className:'tm-switch-thumb'})),t(triple?'modeTriple':'modeSingle'))),
             h('div',{className:'tm-body'},
               visible.length?h('div',{className:'tm-grid'},visible.map(card)):h('div',{className:'tm-empty'},t(rows.length?'emptyFilter':'empty'))),
             h('footer',{className:'tm-footer'},h('details',null,h('summary',null,t('details')),h('div',{className:'tm-help'},h('p',null,t(triple?'channels':'singleHelp')),h('p',null,t('timeHelp')),triple?h('p',null,t('reasoningNotice')):null,h('p',null,t('reasoningHelp')),h('p',null,t('scaleHelp')),h('p',null,t('runningHelp')),h('p',null,t('filterHelp')),h('p',null,t('metric')),h('p',null,t('accuracy')),h('p',null,t('scope')),h('p',null,t('limit'))))));
