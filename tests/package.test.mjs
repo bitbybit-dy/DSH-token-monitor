@@ -317,9 +317,9 @@ test('单/三开关名称稳定，旧 single 保留、dual/非法/缺失迁移 t
   for(const phrase of ["role:'switch','aria-checked':triple,'aria-label':t('tripleMode')",
     "onClick:()=>setMode(value=>value==='triple'?'single':'triple')",
     'JSON.stringify({x:position?.x,y:position?.y,collapsed,mode,placement,filter:',
-    "t(triple?'modeTriple':'modeSingle')","t(triple?'subtitleTriple':'subtitleSingle')",
+    "t(triple?'modeTriple':'modeSingle')",
     "t(triple?'graph':'graphSingle')","t(triple?'channels':'singleHelp')",":metric('total',row.rate)"])assert.ok(client.includes(phrase),phrase);
-  assert.doesNotMatch(client,/subtitleDual:|modeDual:|dualMode:|const dual=/);
+  assert.doesNotMatch(client,/subtitleDual:|modeDual:|dualMode:|const dual=|subtitleSingle|subtitleTriple/);
   assert.match(client,/\.tm-options\{[^}]*flex-wrap:wrap/);
 });
 
@@ -460,7 +460,7 @@ test('三类独立通道之和、工具统计边界和共享合计轴在切换�
     ['en',/text.*reasoning.*tool/i,/three independent channels.*(?:sum|total)|sum of three independent channels|They sum to total/i,/tool-call names and arguments, not tool results/i,/same.*total.*scale|total.*same scale/i,/without stacking/i],
   ]){
     const dict=dictionaries[locale];
-    for(const key of ['subtitleTriple','modeTriple','graph','reasoningNotice','channels'])assert.match(dict[key],labels,locale+': '+key);
+    for(const key of ['graph','reasoningNotice','channels'])assert.match(dict[key],labels,locale+': '+key);
     for(const key of ['totalHelp','graph','reasoningNotice','channels'])assert.match(dict[key],sum,locale+': '+key);
     for(const key of ['totalHelp','singleHelp','channels'])assert.match(dict[key],tools,locale+': '+key);
     assert.match(dict.channels,sameScale);assert.match(dict.channels,noStack);
